@@ -1,0 +1,415 @@
+{
+  "network": "SolBank localnet",
+  "genesis_time_ms": 1797499607456,
+  "slot_ms": 400,
+  "pool": {
+    "address": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+    "name": "vnd"
+  },
+  "wallets": [
+    {
+      "address": "FUqGeHv5b6J2CpZjsrEtgzrMdKFAHuBHTadDDxyQoodp",
+      "label": "admin",
+      "role": "pool_admin",
+      "user_id": null
+    },
+    {
+      "address": "HcqsaqiRVDeVfT7Zc2YgcZCdStt2KWzAbuHpBGeYrWkB",
+      "label": "alice",
+      "role": "demo",
+      "user_id": null
+    },
+    {
+      "address": "72LYQLaVbjibunrUJWDR7RiH8MZcCdajMh2ZLja4oZA1",
+      "label": "bob",
+      "role": "demo",
+      "user_id": null
+    },
+    {
+      "address": "ERQ6L7chHJsf82QkJWhELuJhUFC7C8sdiz1jBfdetKZE",
+      "label": "carol",
+      "role": "demo",
+      "user_id": null
+    },
+    {
+      "address": "BG1r6z8kEuZ1n7FCeXEUEhG922fUtTPbpKeRc1AsShYu",
+      "label": "thongnguyen1108.11",
+      "role": "member",
+      "user_id": "bea62f03-3850-493f-b5f9-ae1b314e5426"
+    },
+    {
+      "address": "FHiGVsWUYkePL7Y81gyfJ81C2FoZJ8sJuqP41JvvDGJq",
+      "label": "testfamily399",
+      "role": "member",
+      "user_id": "53cd2c31-db67-48c5-bb79-823a9f2e797d"
+    },
+    {
+      "address": "2bvpSfSHnu46o8Ect7QhVAmNvfamacB3DkU1Z3asqG8N",
+      "label": "thongfamilynguyen",
+      "role": "member",
+      "user_id": "ada50e53-6797-4269-a78b-2886d0924290"
+    },
+    {
+      "address": "eAPytuvvpy7U2u75ph6Y913zorTiYCvnnm55Tyi8dCP",
+      "label": "nhalenblockchainanalytiresear",
+      "role": "member",
+      "user_id": "cc7c5a6f-53ee-40c3-af54-3202bb881dbe"
+    }
+  ],
+  "accounts": [
+    {
+      "address": "3oTk5QJy9rM925LFkfk8aM5YhfcgxiFWVWvgoSSQsVig",
+      "wallet": "HcqsaqiRVDeVfT7Zc2YgcZCdStt2KWzAbuHpBGeYrWkB"
+    },
+    {
+      "address": "HXUv4XrDse8EFP3XS1tYPFR34i2G47ezSkRGjKu4ung",
+      "wallet": "72LYQLaVbjibunrUJWDR7RiH8MZcCdajMh2ZLja4oZA1"
+    },
+    {
+      "address": "6nMZquZNE8aKyZTYHP39u4xTFr9bg6qy22ER3zXAXHFz",
+      "wallet": "ERQ6L7chHJsf82QkJWhELuJhUFC7C8sdiz1jBfdetKZE"
+    },
+    {
+      "address": "63wCwHbKvYkWegk2mAVjqZA4ds4ek7aupXARBEsPtoeN",
+      "wallet": "BG1r6z8kEuZ1n7FCeXEUEhG922fUtTPbpKeRc1AsShYu"
+    },
+    {
+      "address": "EKfKiXAMxwC9Go9F28BXnrtfofRWHCtd7g8oc6hLGYqd",
+      "wallet": "FHiGVsWUYkePL7Y81gyfJ81C2FoZJ8sJuqP41JvvDGJq"
+    },
+    {
+      "address": "2Mc8ZkwyW6yoFDL3AkiEFuijffdup2GrxuVugqMxuaD2",
+      "wallet": "2bvpSfSHnu46o8Ect7QhVAmNvfamacB3DkU1Z3asqG8N"
+    },
+    {
+      "address": "A8n1R43YcmKqQDfnxoMKZs8JNizX52RJ2uebM1m5m7ci",
+      "wallet": "eAPytuvvpy7U2u75ph6Y913zorTiYCvnnm55Tyi8dCP"
+    }
+  ],
+  "ledger": [
+    {
+      "signature": "3Y38e6BGaj2Uh41pA3r7FxsV381WNnvNxwjexHC8AezNm41aES3oaC6RXoa4cGPGsthuS4K3KPBG1gasctYaZFFn",
+      "action": "airdrop",
+      "wallet": "FUqGeHv5b6J2CpZjsrEtgzrMdKFAHuBHTadDDxyQoodp",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 5000000000,
+      "slot": 72,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:16.256Z"
+    },
+    {
+      "signature": "44B3gLnV7i5grSicp4pKaqGtPPMyWguvdxwu9iuTXmjL9ScQLkGpi1MaSnFJMwYAzd1digimEZJhp3Zea8NyJBcb",
+      "action": "airdrop",
+      "wallet": "HcqsaqiRVDeVfT7Zc2YgcZCdStt2KWzAbuHpBGeYrWkB",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 100000000000,
+      "slot": 73,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:16.656Z"
+    },
+    {
+      "signature": "2ztZqVmsHuRsaE9YeHodUz8BguMy9L9dCd8kKQVTrEoxVBh2Yse5vKGgMP9thMnwR83kmYrs2eQNuhD1QNjGWSqd",
+      "action": "airdrop",
+      "wallet": "72LYQLaVbjibunrUJWDR7RiH8MZcCdajMh2ZLja4oZA1",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 100000000000,
+      "slot": 74,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:17.056Z"
+    },
+    {
+      "signature": "2EXEJh4FJ8xhTsiuRdFGamiSsiKTMDFHVrteo15LeHu4yfs3EZsWzpWRGydFtdjzfMfmub1Uxn4kBAgiNvjV8TxF",
+      "action": "airdrop",
+      "wallet": "ERQ6L7chHJsf82QkJWhELuJhUFC7C8sdiz1jBfdetKZE",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 100000000000,
+      "slot": 75,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:17.456Z"
+    },
+    {
+      "signature": "5da7JWHbirgUgzKvDcCnqjaNYm6jwMQPuQcEjBiAzdzoE8hofzhfCUVcMZZf15giomsBMnpctpRLVRRhEd5SUZN6",
+      "action": "transfer",
+      "wallet": "HcqsaqiRVDeVfT7Zc2YgcZCdStt2KWzAbuHpBGeYrWkB",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 1500000000,
+      "slot": 76,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:17.856Z"
+    },
+    {
+      "signature": "3V1mMpKvryqxE2GUnKrWweVZP7W8fLnLbokT7PQgDTRUfdYWeG3mg5NvZBWJqB11jPKVvkJM29TMR9wRoRkCcjmg",
+      "action": "create_pool",
+      "wallet": "FUqGeHv5b6J2CpZjsrEtgzrMdKFAHuBHTadDDxyQoodp",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": null,
+      "slot": 77,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:18.256Z"
+    },
+    {
+      "signature": "3W9SedX8YPMHKbcEdTMGmsmfBg6xVhMt1BzNtyz1YBrTtZNwEUDfuZUuuPqKxgvYNuXLK4A2tb3n5ov9pn1F3Xyj",
+      "action": "open_account",
+      "wallet": "HcqsaqiRVDeVfT7Zc2YgcZCdStt2KWzAbuHpBGeYrWkB",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": "3oTk5QJy9rM925LFkfk8aM5YhfcgxiFWVWvgoSSQsVig",
+      "amount_lamports": null,
+      "slot": 78,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:18.656Z"
+    },
+    {
+      "signature": "4SXtNQ1WvXtRKmpRPxwirawb2toDwwsgx6AgLJGxMPZe5d5hD5pZ1ZvRkVk7UvNYhFfBcLFnBB96GN4FRYrffV7C",
+      "action": "open_account",
+      "wallet": "72LYQLaVbjibunrUJWDR7RiH8MZcCdajMh2ZLja4oZA1",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": "HXUv4XrDse8EFP3XS1tYPFR34i2G47ezSkRGjKu4ung",
+      "amount_lamports": null,
+      "slot": 79,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:19.056Z"
+    },
+    {
+      "signature": "2ntgKSRDB6ZjWbKrY89gF9GB9HcvoZ1eHCHXxWEFQDfMuGNm7eVddhsCcWuWsS2eqsyW5q3djy7FJKGBJ3YqgGVc",
+      "action": "open_account",
+      "wallet": "ERQ6L7chHJsf82QkJWhELuJhUFC7C8sdiz1jBfdetKZE",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": "6nMZquZNE8aKyZTYHP39u4xTFr9bg6qy22ER3zXAXHFz",
+      "amount_lamports": null,
+      "slot": 80,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:19.456Z"
+    },
+    {
+      "signature": "3AdNQ5o8RVsRe4vkD1uvbVHHkTXuewBD84H3i2N162wZBkHFJGStssXGAnBUhL4uHJ9tMuGjKCDKDyqDW6fzkNwM",
+      "action": "deposit",
+      "wallet": "HcqsaqiRVDeVfT7Zc2YgcZCdStt2KWzAbuHpBGeYrWkB",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 50000000000,
+      "slot": 81,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:19.856Z"
+    },
+    {
+      "signature": "3ZP2dFK2MwG5nvwRUZFSmUDW1Ut7WDsKfmxXvmT3AvPDYz6oHg8A8tnNgfRpZagfZjKCE4KYQoYLFBYfqKsSV9n9",
+      "action": "add_collateral",
+      "wallet": "72LYQLaVbjibunrUJWDR7RiH8MZcCdajMh2ZLja4oZA1",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 15000000000,
+      "slot": 82,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:20.256Z"
+    },
+    {
+      "signature": "21tPgDdTmCsMGb9DhaJGRzYWZ7ZGUAfiN11UsqDnEGdyTMLytr2KL1FK83txLGNteP9mKFicVcgAfvWQxeSbfbyY",
+      "action": "borrow",
+      "wallet": "72LYQLaVbjibunrUJWDR7RiH8MZcCdajMh2ZLja4oZA1",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 11000000000,
+      "slot": 83,
+      "status": "failed",
+      "error": "transaction failed: insufficient collateral for loan",
+      "created_at": "2026-12-17T09:27:20.656Z"
+    },
+    {
+      "signature": "XjkehwEYFa6fcmaytvXdrvTSErM3R3EQWtLGWaGT4eHX1q8rvdajrD7DMiy1tcbp12GjH8KEXNe55knq9rNYQqV",
+      "action": "borrow",
+      "wallet": "72LYQLaVbjibunrUJWDR7RiH8MZcCdajMh2ZLja4oZA1",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 9900000000,
+      "slot": 84,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:21.056Z"
+    },
+    {
+      "signature": "5Qd2TNisvaXGAU1P13De7F4Y8huYNLqQLEveMqiqQ8Lb9PQGbE9vNM6xfmZ5Xqd62MwThkLYMswPVQFkD6C8prFM",
+      "action": "liquidate",
+      "wallet": "ERQ6L7chHJsf82QkJWhELuJhUFC7C8sdiz1jBfdetKZE",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": "HXUv4XrDse8EFP3XS1tYPFR34i2G47ezSkRGjKu4ung",
+      "amount_lamports": null,
+      "slot": 108,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:30.656Z"
+    },
+    {
+      "signature": "3pvZ4LX8QJBZs2L6kNbP128q5b4dAa2Pxx2Be9Lz1KFYBkmBbprroiYm1dsKJDuvxeVLAVJjwrDSKaThPtR5nbQ5",
+      "action": "withdraw",
+      "wallet": "HcqsaqiRVDeVfT7Zc2YgcZCdStt2KWzAbuHpBGeYrWkB",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 20000000000,
+      "slot": 109,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:27:31.056Z"
+    },
+    {
+      "signature": "acomu7Zn2REbbxbPGQUKoDnM5Lm8iz7S4pestVUHZmSAGZ7W2spRvrne8htovZVUSqth6tPHegZsevhi978XAVA",
+      "action": "airdrop",
+      "wallet": "BG1r6z8kEuZ1n7FCeXEUEhG922fUtTPbpKeRc1AsShYu",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 10000000000,
+      "slot": 386,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:21.856Z"
+    },
+    {
+      "signature": "Y96oFFVqMxtfULSixU7x7MswhZQJR9jU54pTu31QqcuGbsNVTRtD41cqtrQ7bn9K2ZSN74uHHEw3Ja65qHUPrXv",
+      "action": "airdrop",
+      "wallet": "FHiGVsWUYkePL7Y81gyfJ81C2FoZJ8sJuqP41JvvDGJq",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 10000000000,
+      "slot": 387,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:22.256Z"
+    },
+    {
+      "signature": "2U8xb9yJUU1egdJJyr6bga7jVNxGRsvwgSSXPPSAMJETHjM5FJpFGoAvmRQ8zmnnurCqim71mki4bbzFiCuQHYEE",
+      "action": "airdrop",
+      "wallet": "2bvpSfSHnu46o8Ect7QhVAmNvfamacB3DkU1Z3asqG8N",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 10000000000,
+      "slot": 388,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:22.656Z"
+    },
+    {
+      "signature": "2S17pViKiYe4RWM2k5o4Y2YpAyLiKj5Li2cHxRw4YmiV43XgPh3u6jbrxNmRRoQNsSPkmueV2wXBULDa7DEHzXHf",
+      "action": "airdrop",
+      "wallet": "eAPytuvvpy7U2u75ph6Y913zorTiYCvnnm55Tyi8dCP",
+      "pool": null,
+      "account": null,
+      "amount_lamports": 10000000000,
+      "slot": 389,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:23.056Z"
+    },
+    {
+      "signature": "2b2yBQKPqiYkJoXAw3WFe7gA35QMS1k4WXfA9CeEVtpNMLcRLp3hXS29R7JY33zRjXqcBJ5vjfCoxv7wBdUakHr4",
+      "action": "open_account",
+      "wallet": "BG1r6z8kEuZ1n7FCeXEUEhG922fUtTPbpKeRc1AsShYu",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": "63wCwHbKvYkWegk2mAVjqZA4ds4ek7aupXARBEsPtoeN",
+      "amount_lamports": null,
+      "slot": 390,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:23.456Z"
+    },
+    {
+      "signature": "48cKN6Gdb4NPg1MvSBvD7RLgGZLCTLPvEUYHcy3Gy85CWXE8CS7r2TGQ86fkngohwAwLSgeuFoRG16FBsAucQs31",
+      "action": "open_account",
+      "wallet": "FHiGVsWUYkePL7Y81gyfJ81C2FoZJ8sJuqP41JvvDGJq",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": "EKfKiXAMxwC9Go9F28BXnrtfofRWHCtd7g8oc6hLGYqd",
+      "amount_lamports": null,
+      "slot": 391,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:23.856Z"
+    },
+    {
+      "signature": "5P7P39PDmqQ5r2GCnS6JdPDgV8AJZqo1en51mp7M1Qj2drxojSVMMrGynLGuRazSKUMwmBRGzwTBLfsE1u7V32cc",
+      "action": "open_account",
+      "wallet": "2bvpSfSHnu46o8Ect7QhVAmNvfamacB3DkU1Z3asqG8N",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": "2Mc8ZkwyW6yoFDL3AkiEFuijffdup2GrxuVugqMxuaD2",
+      "amount_lamports": null,
+      "slot": 392,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:24.256Z"
+    },
+    {
+      "signature": "jQivmVhwvk67AmaSahXUJrbXDBAgA5t2Nate1DQafzpLReGRSS7r4duKZEssFY5T6cfNrkEE2W8QHATJyQ8MaNu",
+      "action": "open_account",
+      "wallet": "eAPytuvvpy7U2u75ph6Y913zorTiYCvnnm55Tyi8dCP",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": "A8n1R43YcmKqQDfnxoMKZs8JNizX52RJ2uebM1m5m7ci",
+      "amount_lamports": null,
+      "slot": 393,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:24.656Z"
+    },
+    {
+      "signature": "jeUCa2FUGb3hyUEwGMFGgzQt2PRNPhMQvJhAABWJycCqcHtEHmaABPLkxcMjBAY6d4FFAR3PJ85G6VXndiu5rYU",
+      "action": "deposit",
+      "wallet": "BG1r6z8kEuZ1n7FCeXEUEhG922fUtTPbpKeRc1AsShYu",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 3000000000,
+      "slot": 394,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:25.056Z"
+    },
+    {
+      "signature": "uKbeTzDJeDamUMKbswGd3irfLTtFuuHRmDr4DBiPCbi6ioiNLdkSN4VASpyuXi8EwnyFgCvozUZKbUZTuLy7tej",
+      "action": "deposit",
+      "wallet": "FHiGVsWUYkePL7Y81gyfJ81C2FoZJ8sJuqP41JvvDGJq",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 3000000000,
+      "slot": 395,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:25.456Z"
+    },
+    {
+      "signature": "2bPBeUgWA6He8pafKbUbGLLSnMjwfqkKAjVaw2mjGnyLAnp4cW84bWwLTaXkwsYLfWTBHcuiZeZAe5hhnaS8cpKK",
+      "action": "deposit",
+      "wallet": "2bvpSfSHnu46o8Ect7QhVAmNvfamacB3DkU1Z3asqG8N",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 3000000000,
+      "slot": 396,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:25.856Z"
+    },
+    {
+      "signature": "3nRAnHfUBZYgwNs2aSdB5CvZzLrBjVkK3UsMmipAaGUawXMLyhFTqvCHwcZqZdSw2Cnymfjr3piZ6Fg7k99WoJU6",
+      "action": "deposit",
+      "wallet": "eAPytuvvpy7U2u75ph6Y913zorTiYCvnnm55Tyi8dCP",
+      "pool": "H6iRyFgmDow4ti7gTCsqqR1avd5iCUd8fxPccgzEJcER",
+      "account": null,
+      "amount_lamports": 3000000000,
+      "slot": 397,
+      "status": "finalized",
+      "error": null,
+      "created_at": "2026-12-17T09:29:26.256Z"
+    }
+  ]
+}
