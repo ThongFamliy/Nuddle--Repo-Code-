@@ -162,10 +162,12 @@ function renderPost(post) {
         ${avatarHtml(post.author.name, post.author.avatar, post.author.avatarUrl)}
         <div class="post-line">
           <a class="author" href="#">${escapeHtml(post.author.name)}</a>
-          <span class="sep">›</span>
+          <span class="sep">·</span>
           <a class="community" href="#">${escapeHtml(post.community)}</a>
+          <time class="post-time">${escapeHtml(post.time)}</time>
+          <span class="sep">-</span>
+          <span class="post-vis">Public</span>
         </div>
-        <time class="post-time">${escapeHtml(post.time)}</time>
       </header>
 
       <div class="post-body">${bodyToHtml(post.body)}</div>
@@ -173,7 +175,7 @@ function renderPost(post) {
       ${renderComments(post)}
 
       <div class="comment-box" hidden>
-        <input class="comment-input" type="text" placeholder="Viết bình luận…" autocomplete="off">
+        <input class="comment-input" type="text" placeholder="Add a comment…" autocomplete="off">
       </div>
 
       <footer class="post-actions">
@@ -181,13 +183,10 @@ function renderPost(post) {
           <span class="plusone-mark">+1</span>
           <span class="plusone-count">${post.likes}</span>
         </button>
-        <span class="spacer"></span>
-        <button class="circle-btn" data-action="comment" aria-label="Bình luận">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4z"/></svg>
-        </button>
-        <button class="circle-btn" data-action="share" aria-label="Chia sẻ">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.2 1l-6-3.3a3 3 0 0 0 0-1.4l6-3.3A3 3 0 1 0 15 6l-6 3.3a3 3 0 1 0 0 5.4l6 3.3A3 3 0 1 0 18 16z"/></svg>
-        </button>
+        <span class="act-dot">·</span>
+        <button class="act-link" data-action="comment">Comment</button>
+        <span class="act-dot">·</span>
+        <button class="act-link" data-action="share">Share</button>
       </footer>
     </article>`;
 }
@@ -197,10 +196,31 @@ function matchesFilter(post) {
   return [post.author.name, post.community, post.body].join(" ").toLowerCase().includes(state.filter);
 }
 
+function renderRail() {
+  const railEl = document.getElementById("rail-people");
+  const countEl = document.getElementById("rail-count");
+  if (!railEl || !countEl) return;
+  const people = [];
+  const seen = new Set();
+  const add = (person) => {
+    if (!person || !person.name || seen.has(person.name)) return;
+    seen.add(person.name);
+    people.push(person);
+  };
+  if (state.me) add({ name: state.me.name, avatar: state.me.avatar, avatarUrl: state.me.avatarUrl });
+  state.posts.forEach((post) => add(post.author));
+  const shown = people.slice(0, 5);
+  countEl.textContent = `(${shown.length})`;
+  railEl.innerHTML = shown.length
+    ? shown.map((person) => avatarHtml(person.name, person.avatar, person.avatarUrl)).join("")
+    : `<p class="rail-empty">Chưa có ai</p>`;
+}
+
 function render() {
   const visible = state.posts.filter(matchesFilter);
   feedEl.innerHTML = visible.map(renderPost).join("");
   emptyEl.hidden = visible.length > 0;
+  renderRail();
 }
 
 function findPostEl(id) {
@@ -407,12 +427,19 @@ const CIRCLE_SELECT =
 function showView(view) {
   state.view = view;
   const circles = view === "circles";
+  const solbank = view === "solbank";
   circlesView.hidden = !circles;
-  composerCard.hidden = circles;
-  feedEl.hidden = circles;
+  solbankView.hidden = !solbank;
+  composerCard.hidden = circles || solbank;
+  feedEl.hidden = circles || solbank;
+  const streamTitle = document.getElementById("stream-title");
+  if (streamTitle) streamTitle.hidden = circles || solbank;
   if (circles) {
     emptyEl.hidden = true;
     refreshCircles();
+  } else if (solbank) {
+    emptyEl.hidden = true;
+    refreshSolbank();
   } else {
     render();
   }
@@ -614,6 +641,238 @@ circlesList.addEventListener("click", async (event) => {
   }
 });
 
+/* -------------------------------------------------------------- SolBank */
+
+const solbankView = document.getElementById("solbank-view");
+const sbStatusEl = document.getElementById("sb-status");
+const sbNetworkEl = document.getElementById("sb-network");
+const sbSyncEl = document.getElementById("sb-sync");
+const sbPoolsEl = document.getElementById("sb-pools");
+const sbAccountsEl = document.getElementById("sb-accounts");
+const sbTxEl = document.getElementById("sb-tx");
+const sbNodesEl = document.getElementById("sb-nodes");
+
+const SB_ACTION_LABELS = {
+  airdrop: "Nhận SOL thử nghiệm",
+  transfer: "Chuyển SOL",
+  create_pool: "Tạo quỹ thanh khoản",
+  open_account: "Mở tài khoản khách hàng",
+  deposit: "Gửi tiền vào quỹ",
+  withdraw: "Rút tiền khỏi quỹ",
+  add_collateral: "Nộp tài sản thế chấp",
+  remove_collateral: "Rút tài sản thế chấp",
+  borrow: "Vay tiền",
+  repay: "Trả nợ",
+  liquidate: "Thanh lý khoản vay"
+};
+
+const SB_ROLE_LABELS = {
+  pool_admin: "Người tạo quỹ",
+  demo: "Tài khoản thử nghiệm",
+  member: "Thành viên Nuddle+"
+};
+
+const shortAddr = (value) => {
+  const text = String(value || "");
+  return text.length <= 12 ? text : `${text.slice(0, 4)}…${text.slice(-4)}`;
+};
+
+const fmtSol = (lamports, digits = 4) => {
+  const sol = Number(lamports || 0) / 1e9;
+  return `${sol.toLocaleString("vi-VN", { maximumFractionDigits: digits })} SOL`;
+};
+
+const fmtPercent = (ratio, digits = 2) =>
+  `${(Number(ratio || 0) * 100).toLocaleString("vi-VN", { maximumFractionDigits: digits })}%`;
+
+const fmtRateBps = (bps) =>
+  `${(Number(bps || 0) / 100).toLocaleString("vi-VN", { maximumFractionDigits: 2 })}%`;
+
+const fmtDateTime = (iso) => {
+  const date = new Date(iso);
+  if (!iso || Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString("vi-VN", {
+    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+};
+
+const sbItem = (label, value) =>
+  `<div class="sb-item"><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`;
+
+function paintSolbankEmpty(message) {
+  sbNetworkEl.innerHTML = "";
+  sbSyncEl.textContent = message;
+  sbPoolsEl.innerHTML = "";
+  sbAccountsEl.innerHTML = `<p class="sb-empty">${escapeHtml(message)}</p>`;
+  sbTxEl.innerHTML = "";
+  sbNodesEl.innerHTML = "";
+}
+
+function renderSolbank(network, pools, wallets, accounts, txRows, nodes) {
+  if (network) {
+    sbStatusEl.textContent = network.healthy ? "● Mạng đang hoạt động" : "● Mạng không phản hồi";
+    sbStatusEl.className = `sb-status ${network.healthy ? "sb-status-on" : "sb-status-off"}`;
+    const stats = [
+      ["Slot đã chốt", Number(network.finalized_slot || 0).toLocaleString("vi-VN"), ""],
+      ["Tổng giao dịch", Number(network.transaction_count || 0).toLocaleString("vi-VN"), ""],
+      ["Máy xác thực", network.validator_count != null ? String(network.validator_count) : "—", ""],
+      ["Phiên bản", `solbank-core ${network.version || "?"}`, ""],
+      ["Tăng tốc SHA-256", network.sha256_backend || "—", ""],
+      ["Genesis hash", shortAddr(network.genesis_hash), network.genesis_hash || ""]
+    ];
+    sbNetworkEl.innerHTML = stats.map(([label, value, title]) =>
+      `<div class="sb-stat"><dt>${escapeHtml(label)}</dt><dd${title ? ` title="${escapeHtml(title)}"` : ""}>${escapeHtml(value)}</dd></div>`
+    ).join("");
+    sbSyncEl.textContent = `Dữ liệu đồng bộ từ blockchain lúc ${fmtDateTime(network.synced_at)}. Mạng SolBank chạy cục bộ nên trang hiển thị ảnh chụp mới nhất đã lưu trong cơ sở dữ liệu Nuddle+.`;
+  } else {
+    sbStatusEl.textContent = "Chưa đồng bộ";
+    sbStatusEl.className = "sb-status sb-status-off";
+    sbNetworkEl.innerHTML = "";
+    sbSyncEl.textContent = "Chưa có dữ liệu SolBank. Hãy chạy solbank-bridge.mjs để đồng bộ từ chuỗi.";
+  }
+
+  const walletByAddr = new Map(wallets.map((wallet) => [wallet.wallet_address, wallet]));
+  const accountByWallet = new Map(accounts.map((account) => [account.owner_wallet, account]));
+
+  sbPoolsEl.innerHTML = pools.length
+    ? pools.map((pool) => {
+        const adminWallet = walletByAddr.get(pool.admin_wallet);
+        return `
+          <article class="card sb-card sb-pool">
+            <header class="sb-pool-head">
+              <div>
+                <h3 class="sb-pool-name">Quỹ “${escapeHtml(pool.name)}”</h3>
+                <span class="sb-addr" title="${escapeHtml(pool.address)}">${escapeHtml(shortAddr(pool.address))}</span>
+              </div>
+              <div class="sb-pool-total">
+                <span>Tổng giá trị quỹ</span>
+                <strong>${escapeHtml(fmtSol(pool.total_value_lamports))}</strong>
+              </div>
+            </header>
+            <dl class="sb-grid">
+              ${sbItem("Thanh khoản", fmtSol(pool.liquidity_lamports))}
+              ${sbItem("Đang cho vay", fmtSol(pool.total_borrows_lamports))}
+              ${sbItem("Tài sản thế chấp", fmtSol(pool.total_collateral_lamports))}
+              ${sbItem("Giá mỗi cổ phần", Number(pool.share_price || 0).toLocaleString("vi-VN", { maximumFractionDigits: 6 }))}
+              ${sbItem("Lãi vay", `${fmtRateBps(pool.borrow_rate_bps)} mỗi ${Number(pool.period_slots || 0).toLocaleString("vi-VN")} slot`)}
+              ${sbItem("Tỷ lệ thế chấp", fmtRateBps(pool.collateral_ratio_bps))}
+              ${sbItem("Thưởng thanh lý", fmtRateBps(pool.liquidation_bonus_bps))}
+              ${sbItem("Vốn đang được vay", fmtPercent(pool.utilization))}
+              ${sbItem("Người tạo quỹ", adminWallet ? adminWallet.label : shortAddr(pool.admin_wallet))}
+            </dl>
+          </article>`;
+      }).join("")
+    : `<div class="card sb-card"><p class="sb-empty">Chưa có quỹ nào được đồng bộ.</p></div>`;
+
+  const roleRank = { member: 0, demo: 1, pool_admin: 2 };
+  const orderedWallets = wallets.slice().sort((a, b) => {
+    const accA = accountByWallet.has(a.wallet_address) ? 0 : 1;
+    const accB = accountByWallet.has(b.wallet_address) ? 0 : 1;
+    return accA - accB || (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9) || String(a.label).localeCompare(String(b.label));
+  });
+
+  sbAccountsEl.innerHTML = orderedWallets.length
+    ? orderedWallets.map((wallet) => {
+        const account = accountByWallet.get(wallet.wallet_address);
+        const avatarClass = wallet.role === "pool_admin" ? "av-me" : wallet.role === "demo" ? "av-b" : "av-c";
+        const badge = account
+          ? `<span class="sb-badge ${account.healthy ? "ok" : "warn"}">${account.healthy ? "An toàn" : "Cần xử lý"}</span>`
+          : "";
+        const grid = account
+          ? `
+            ${sbItem("Đang gửi", fmtSol(account.deposit_value_lamports))}
+            ${sbItem("Thế chấp", fmtSol(account.collateral_lamports))}
+            ${sbItem("Đang vay", fmtSol(account.debt_lamports))}
+            ${sbItem("Có thể vay thêm", fmtSol(account.available_to_borrow_lamports))}
+            ${sbItem("Số dư ví", fmtSol(wallet.lamports))}`
+          : sbItem("Số dư ví", fmtSol(wallet.lamports));
+        return `
+          <div class="sb-account">
+            <header class="sb-account-head">
+              <span class="avatar ${avatarClass}">${escapeHtml(initialOf(wallet.label))}</span>
+              <div class="sb-account-name">
+                <strong>${escapeHtml(wallet.label)}</strong>
+                <span class="sb-wallet" title="${escapeHtml(wallet.wallet_address)}">Ví ${escapeHtml(shortAddr(wallet.wallet_address))} · ${escapeHtml(SB_ROLE_LABELS[wallet.role] || wallet.role)}</span>
+              </div>
+              ${badge}
+            </header>
+            <dl class="sb-account-grid">${grid}</dl>
+          </div>`;
+      }).join("")
+    : `<p class="sb-empty">Chưa có ví nào được đồng bộ.</p>`;
+
+  sbTxEl.innerHTML = txRows.length
+    ? txRows.map((tx) => {
+        const wallet = walletByAddr.get(tx.wallet_address);
+        const failed = tx.status !== "finalized";
+        const amount = tx.amount_lamports != null ? fmtSol(tx.amount_lamports, 2) : "";
+        const who = wallet ? wallet.label : (shortAddr(tx.wallet_address) || "Hệ thống");
+        return `
+          <li class="sb-tx-item${failed ? " failed" : ""}">
+            <span class="sb-tx-icon" aria-hidden="true">${failed ? "✕" : "✓"}</span>
+            <div class="sb-tx-main">
+              <span class="sb-tx-title">${escapeHtml(SB_ACTION_LABELS[tx.action] || tx.action)}${amount ? ` · ${escapeHtml(amount)}` : ""}</span>
+              <span class="sb-tx-meta">${escapeHtml(who)}${failed && tx.error ? ` · ${escapeHtml(tx.error)}` : ""}</span>
+            </div>
+            <div class="sb-tx-side">
+              <span>Slot ${Number(tx.slot || 0).toLocaleString("vi-VN")}</span>
+              <span class="sb-sig" title="${escapeHtml(tx.signature)}">${escapeHtml(shortAddr(tx.signature))}</span>
+            </div>
+          </li>`;
+      }).join("")
+    : `<li class="sb-empty">Chưa có giao dịch nào.</li>`;
+
+  sbNodesEl.innerHTML = nodes.length
+    ? nodes.map((node) => `
+        <div class="sb-node">
+          <div>
+            <strong title="${escapeHtml(node.identity)}">${escapeHtml(shortAddr(node.identity))}</strong>
+            <span class="sb-node-meta">${escapeHtml(node.rpc || "")}${node.gossip ? ` · ${escapeHtml(node.gossip)}` : ""}</span>
+          </div>
+          <div class="sb-node-side">
+            <span>Stake ${Number(node.stake || 0).toLocaleString("vi-VN")}</span>
+            <span>Vote gần nhất: slot ${node.last_vote_slot != null ? Number(node.last_vote_slot).toLocaleString("vi-VN") : "—"}</span>
+          </div>
+        </div>`).join("")
+    : `<p class="sb-empty">Chưa có dữ liệu máy xác thực.</p>`;
+}
+
+async function refreshSolbank() {
+  if (!db) {
+    sbStatusEl.textContent = "Chế độ demo";
+    sbStatusEl.className = "sb-status sb-status-off";
+    paintSolbankEmpty("Chế độ demo chưa nối cơ sở dữ liệu nên chưa có dữ liệu SolBank.");
+    return;
+  }
+
+  const results = await Promise.all([
+    db.from("nuddle_solbank_network").select("*").eq("id", 1).maybeSingle(),
+    db.from("nuddle_solbank_pools").select("*").order("name"),
+    db.from("nuddle_solbank_wallets").select("*"),
+    db.from("nuddle_solbank_accounts").select("*"),
+    db.from("nuddle_solbank_tx").select("*").order("created_at", { ascending: false }).limit(40),
+    db.from("nuddle_solbank_nodes").select("*")
+  ]);
+
+  const failed = results.find((result) => result.error);
+  if (failed) {
+    console.error(failed.error);
+    sbStatusEl.textContent = "Không tải được";
+    sbStatusEl.className = "sb-status sb-status-off";
+    paintSolbankEmpty("Không tải được dữ liệu SolBank: " + failed.error.message);
+    return;
+  }
+
+  renderSolbank(
+    results[0].data,
+    results[1].data || [],
+    results[2].data || [],
+    results[3].data || [],
+    results[4].data || [],
+    results[5].data || []
+  );
+}
+
 /* ---------------------------------------------------------------- ảnh */
 
 const cameraOverlay = document.getElementById("camera-overlay");
@@ -673,11 +932,9 @@ function showPendingPhoto() {
   if (state.pendingPhoto && state.pendingPhotoUrl) {
     composerPhotoImg.src = state.pendingPhotoUrl;
     composerPhotoEl.hidden = false;
-    composerFootEl.hidden = false;
   } else {
     composerPhotoEl.hidden = true;
     composerPhotoImg.removeAttribute("src");
-    composerFootEl.hidden = true;
   }
 }
 
@@ -1023,8 +1280,10 @@ function updateMeUI() {
   const me = state.me;
   const name = me ? me.name : "Khách";
   const avatar = me ? me.avatar : "av-me";
-  [meAvatarEl, composerAvatarEl].forEach((el) => {
-    el.className = `avatar ${avatar}`;
+  const sideAvatarEl = document.getElementById("side-avatar");
+  [meAvatarEl, composerAvatarEl, sideAvatarEl].filter(Boolean).forEach((el) => {
+    const extra = el === meAvatarEl ? " gbar-avatar" : el === sideAvatarEl ? " side-avatar" : "";
+    el.className = `avatar ${avatar}${extra}`;
     if (me && me.avatarUrl) {
       el.classList.add("avatar-img");
       el.style.backgroundImage = `url("${me.avatarUrl}")`;
@@ -1034,6 +1293,10 @@ function updateMeUI() {
       el.textContent = initialOf(name);
     }
   });
+  const gbarNameEl = document.getElementById("gbar-name");
+  const meNameEl = document.getElementById("me-name");
+  if (gbarNameEl) gbarNameEl.textContent = name;
+  if (meNameEl) meNameEl.textContent = name;
   accountEmailEl.textContent = me ? (me.email || me.name) : "Chưa đăng nhập";
   signoutBtn.hidden = !me || !db;
   document.getElementById("avatar-btn").hidden = !me;
@@ -1171,35 +1434,62 @@ document.addEventListener("click", (event) => {
 
 /* --------------------------------------------------------------- chrome */
 
-document.getElementById("fab").addEventListener("click", () => {
-  composerInput.focus();
-  composerInput.scrollIntoView({ behavior: "smooth", block: "center" });
-});
+const searchInput = document.getElementById("search-input");
+
+function openView(view) {
+  document.querySelectorAll(".nav-item").forEach((other) => {
+    other.classList.toggle("active", other.dataset.nav === view);
+  });
+  showView(view === "circles" ? "circles" : view === "solbank" ? "solbank" : "home");
+  if (window.innerWidth <= 860) {
+    document.querySelector(".sidebar").classList.remove("sidebar-open");
+  }
+}
 
 document.querySelectorAll(".nav-item").forEach((item) => {
   item.addEventListener("click", (event) => {
     event.preventDefault();
-    document.querySelectorAll(".nav-item").forEach((other) => other.classList.remove("active"));
-    item.classList.add("active");
-    showView(item.dataset.nav === "circles" ? "circles" : "home");
-    if (window.innerWidth <= 900) {
-      document.querySelector(".sidebar").classList.remove("sidebar-open");
-    }
+    openView(item.dataset.nav);
   });
 });
 
-const searchbar = document.getElementById("searchbar");
-const searchInput = document.getElementById("search-input");
+const shareTopBtn = document.getElementById("share-top-btn");
+if (shareTopBtn) {
+  shareTopBtn.addEventListener("click", () => {
+    if (state.view !== "home") openView("home");
+    composerInput.scrollIntoView({ behavior: "smooth", block: "center" });
+    composerInput.focus();
+  });
+}
+
+const railEdit = document.getElementById("rail-edit");
+if (railEdit) {
+  railEdit.addEventListener("click", (event) => {
+    event.preventDefault();
+    openView("circles");
+  });
+}
+
+const chatCta = document.getElementById("chat-cta");
+if (chatCta) chatCta.addEventListener("click", () => openView("circles"));
+
+const hangoutBtn = document.getElementById("hangout-btn");
+if (hangoutBtn) {
+  hangoutBtn.addEventListener("click", () => {
+    notify("Hangouts (gọi video) chưa có trong Nuddle+. Bạn dùng Circles để gom bạn bè trước nhé.");
+  });
+}
+
+const mobileLink = document.getElementById("mobile-link");
+if (mobileLink) {
+  mobileLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    notify("Nuddle+ đang chạy trên trình duyệt, chưa có ứng dụng điện thoại.");
+  });
+}
 
 document.getElementById("search-btn").addEventListener("click", () => {
-  searchbar.hidden = !searchbar.hidden;
-  if (!searchbar.hidden) {
-    searchInput.focus();
-  } else {
-    searchInput.value = "";
-    state.filter = "";
-    render();
-  }
+  searchInput.focus();
 });
 
 searchInput.addEventListener("input", () => {
