@@ -145,3 +145,132 @@ create policy "nuddle_circle_members_owner_all" on public.nuddle_circle_members
 
 grant select, insert, update, delete on public.nuddle_circles to anon, authenticated;
 grant select, insert, update, delete on public.nuddle_circle_members to anon, authenticated;
+
+-- --------------------------------------------------------------- SolBank
+-- Ngân hàng phi tập trung SolBank (https://github.com/ThongFamliy/solbank) đồng bộ vào DB Nuddle+.
+-- Trang web chỉ ĐỌC các bảng này. Chỉ script solbank-bridge.mjs (dùng service_role key) được ghi.
+
+create table if not exists public.nuddle_solbank_wallets (
+  wallet_address text primary key,
+  user_id uuid unique references public.nuddle_profiles(id) on delete set null,
+  label text not null,
+  role text not null default 'member' check (role in ('pool_admin', 'demo', 'member')),
+  lamports bigint not null default 0,
+  synced_at timestamptz not null default now()
+);
+
+create table if not exists public.nuddle_solbank_pools (
+  address text primary key,
+  name text not null,
+  admin_wallet text references public.nuddle_solbank_wallets(wallet_address),
+  liquidity_lamports bigint not null default 0,
+  total_borrows_lamports bigint not null default 0,
+  total_value_lamports bigint not null default 0,
+  total_shares bigint not null default 0,
+  total_collateral_lamports bigint not null default 0,
+  borrow_rate_bps integer not null default 0,
+  period_slots bigint not null default 0,
+  collateral_ratio_bps integer not null default 0,
+  liquidation_bonus_bps integer not null default 0,
+  borrow_index numeric not null default 1,
+  utilization numeric not null default 0,
+  share_price numeric not null default 1,
+  synced_at timestamptz not null default now()
+);
+
+create table if not exists public.nuddle_solbank_accounts (
+  address text primary key,
+  pool_address text not null references public.nuddle_solbank_pools(address) on delete cascade,
+  owner_wallet text not null references public.nuddle_solbank_wallets(wallet_address) on delete cascade,
+  shares bigint not null default 0,
+  deposit_value_lamports bigint not null default 0,
+  collateral_lamports bigint not null default 0,
+  debt_lamports bigint not null default 0,
+  available_to_borrow_lamports bigint not null default 0,
+  healthy boolean not null default true,
+  synced_at timestamptz not null default now()
+);
+
+create table if not exists public.nuddle_solbank_tx (
+  signature text primary key,
+  action text not null,
+  wallet_address text references public.nuddle_solbank_wallets(wallet_address),
+  pool_address text references public.nuddle_solbank_pools(address),
+  account_address text references public.nuddle_solbank_accounts(address),
+  amount_lamports bigint,
+  slot bigint,
+  status text not null default 'finalized',
+  error text,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.nuddle_solbank_nodes (
+  identity text primary key,
+  stake bigint not null default 0,
+  gossip text,
+  rpc text,
+  last_vote_slot bigint,
+  synced_at timestamptz not null default now()
+);
+
+create table if not exists public.nuddle_solbank_network (
+  id integer primary key default 1 check (id = 1),
+  healthy boolean not null default false,
+  version text,
+  sha256_backend text,
+  genesis_hash text,
+  head_slot bigint,
+  finalized_slot bigint,
+  clock_slot bigint,
+  transaction_count bigint,
+  validator_count integer,
+  genesis_time_ms bigint,
+  slot_ms integer,
+  synced_at timestamptz not null default now()
+);
+
+create index if not exists nuddle_solbank_tx_created_at_idx on public.nuddle_solbank_tx (created_at desc);
+create index if not exists nuddle_solbank_tx_wallet_idx on public.nuddle_solbank_tx (wallet_address);
+create index if not exists nuddle_solbank_accounts_owner_idx on public.nuddle_solbank_accounts (owner_wallet);
+create index if not exists nuddle_solbank_accounts_pool_idx on public.nuddle_solbank_accounts (pool_address);
+
+alter table public.nuddle_solbank_wallets enable row level security;
+alter table public.nuddle_solbank_pools enable row level security;
+alter table public.nuddle_solbank_accounts enable row level security;
+alter table public.nuddle_solbank_tx enable row level security;
+alter table public.nuddle_solbank_nodes enable row level security;
+alter table public.nuddle_solbank_network enable row level security;
+
+drop policy if exists "nuddle_solbank_wallets_read" on public.nuddle_solbank_wallets;
+create policy "nuddle_solbank_wallets_read" on public.nuddle_solbank_wallets for select using (true);
+drop policy if exists "nuddle_solbank_pools_read" on public.nuddle_solbank_pools;
+create policy "nuddle_solbank_pools_read" on public.nuddle_solbank_pools for select using (true);
+drop policy if exists "nuddle_solbank_accounts_read" on public.nuddle_solbank_accounts;
+create policy "nuddle_solbank_accounts_read" on public.nuddle_solbank_accounts for select using (true);
+drop policy if exists "nuddle_solbank_tx_read" on public.nuddle_solbank_tx;
+create policy "nuddle_solbank_tx_read" on public.nuddle_solbank_tx for select using (true);
+drop policy if exists "nuddle_solbank_nodes_read" on public.nuddle_solbank_nodes;
+create policy "nuddle_solbank_nodes_read" on public.nuddle_solbank_nodes for select using (true);
+drop policy if exists "nuddle_solbank_network_read" on public.nuddle_solbank_network;
+create policy "nuddle_solbank_network_read" on public.nuddle_solbank_network for select using (true);
+
+-- Chặn ghi từ trình duyệt (anon / authenticated). Chỉ service_role được ghi.
+revoke insert, update, delete, truncate on public.nuddle_solbank_wallets from anon, authenticated;
+revoke insert, update, delete, truncate on public.nuddle_solbank_pools from anon, authenticated;
+revoke insert, update, delete, truncate on public.nuddle_solbank_accounts from anon, authenticated;
+revoke insert, update, delete, truncate on public.nuddle_solbank_tx from anon, authenticated;
+revoke insert, update, delete, truncate on public.nuddle_solbank_nodes from anon, authenticated;
+revoke insert, update, delete, truncate on public.nuddle_solbank_network from anon, authenticated;
+
+grant select on public.nuddle_solbank_wallets to anon, authenticated;
+grant select on public.nuddle_solbank_pools to anon, authenticated;
+grant select on public.nuddle_solbank_accounts to anon, authenticated;
+grant select on public.nuddle_solbank_tx to anon, authenticated;
+grant select on public.nuddle_solbank_nodes to anon, authenticated;
+grant select on public.nuddle_solbank_network to anon, authenticated;
+grant select, insert, update, delete on public.nuddle_solbank_wallets to service_role;
+grant select, insert, update, delete on public.nuddle_solbank_pools to service_role;
+grant select, insert, update, delete on public.nuddle_solbank_accounts to service_role;
+grant select, insert, update, delete on public.nuddle_solbank_tx to service_role;
+grant select, insert, update, delete on public.nuddle_solbank_nodes to service_role;
+grant select, insert, update, delete on public.nuddle_solbank_network to service_role;
